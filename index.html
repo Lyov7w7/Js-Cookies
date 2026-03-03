@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Authentication Lab</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 40px;
+}
+
+form {
+    margin-bottom: 20px;
+}
+
+label, input {
+    display: block;
+    margin-bottom: 10px;
+}
+
+button {
+    background-color: #4CAF50;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+button:hover {
+    background-color: #45a049;
+}
+</style>
+</head>
+
+<body>
+
+<div id="registrationDiv">
+    <h2>Registration</h2>
+    <form id="registrationForm">
+        <label for="registerUsername">Username:</label>
+        <input type="text" id="registerUsername" required>
+
+        <label for="registerPassword">Password:</label>
+        <input type="password" id="registerPassword" required>
+
+        <button type="submit">Register</button>
+    </form>
+</div>
+
+<div id="loginDiv">
+    <h2>Login</h2>
+    <form id="loginForm">
+        <label for="loginUsername">Username:</label>
+        <input type="text" id="loginUsername" required>
+
+        <label for="loginPassword">Password:</label>
+        <input type="password" id="loginPassword" required>
+
+        <button type="submit">Login</button>
+    </form>
+</div>
+
+<div id="welcomeDiv" style="display:none;">
+    <h2>Welcome, <span id="usernameSpan"></span>!</h2>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<script>
+// Registration
+document.getElementById('registrationForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+    register();
+});
+
+// Login
+document.getElementById('loginForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+    login();
+});
+
+function register() {
+    const username = document.getElementById('registerUsername').value.trim();
+    const password = document.getElementById('registerPassword').value.trim();
+
+    if (username === '' || password === '') {
+        alert('All fields are required.');
+        return;
+    }
+
+    if (password.length < 6) {
+        alert('Password must be at least 6 characters long.');
+        return;
+    }
+
+    if (localStorage.getItem(username)) {
+        alert('Username already exists.');
+        return;
+    }
+
+    const encodedPassword = btoa(password);
+    localStorage.setItem(username, encodedPassword);
+
+    alert('Registration successful!');
+    document.getElementById('registrationForm').reset();
+}
+
+function login() {
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+
+    if (username === '' || password === '') {
+        alert('All fields are required.');
+        return;
+    }
+
+    const storedPassword = localStorage.getItem(username);
+
+    if (!storedPassword) {
+        alert('User does not exist.');
+        return;
+    }
+
+    const decodedPassword = atob(storedPassword);
+
+    if (decodedPassword === password) {
+        document.getElementById('usernameSpan').textContent = username;
+        document.getElementById('registrationDiv').style.display = 'none';
+        document.getElementById('loginDiv').style.display = 'none';
+        document.getElementById('welcomeDiv').style.display = 'block';
+    } else {
+        alert('Incorrect password.');
+    }
+}
+
+function logout() {
+    document.getElementById('registrationDiv').style.display = 'block';
+    document.getElementById('loginDiv').style.display = 'block';
+    document.getElementById('welcomeDiv').style.display = 'none';
+}
+</script>
+
+</body>
+</html>
